@@ -1,0 +1,70 @@
+# Harinandan Kotamsetti
+
+Cupertino, CA | +1 (669) 264-9458 | hareee234@gmail.com |
+linkedin.com/in/hareee234 |
+github.com/AwesomenessReborn
+
+## EDUCATION
+
+San Jose State University | San Jose, CA
+Bachelor of Science in Computer Engineering | Expected Dec 2026
+
+- Coursework: OS, Computer Architecture, C/C++, FPGA, Verilog, Linear Algebra, x86 & MIPS Assembly
+
+## EXPERIENCE
+
+STMicroelectronics | Santa Clara, CA
+Software & Algorithm Intern | Mar 2025 – Present
+
+- Deployed a 129 KB CNN-LSTM (0.059 m/s MAE) to the Snapdragon NPU via Qualcomm QNN, bridging C++ preprocessing and inference into Android through JNI at ~15 ms per 2.5 s window.
+
+- Ported IMU preprocessing from Python to C++ over 512-sample windows at 208 Hz, using Butterworth filtering, RobustScaler normalization, and ring-buffer windowing, validated through C/Python tests.
+
+- Ported an 887K-parameter VR head-motion model to Qualcomm's Hexagon NPU (PyTorch -> ONNX -> QAIRT on HTP v81), matching PyTorch output within 0.056° on-device after fixing converter and tensor-layout failures.
+
+- Deployed always-on fall detection and wrist-tilt recognition entirely on ST's ISPU/MLC with zero host-MCU compute, sustaining 104 Hz sensor fusion at 3.08 ms worst case in ~20 KB code / 1.1 KB RAM.
+
+Spartan Racing (Formula SAE) | San Jose, CA
+Embedded Systems & Software Developer | Aug 2023 – Feb 2025
+
+- Cut STM32F105 BMS polling latency 14x (7.0 s -> 0.5 s) across a 768-cell, 400 V pack by removing blocking CAN/thermistor delays, replacing 10 ms transmit waits with 3-mailbox availability checks, and moving to static buffers.
+
+- Implemented interrupt-driven BMS fault handling with TIM7/NVIC ISRs, encoding fault/warning states into 8-bit status bytes for deterministic HV shutdown signaling across the 8-module accumulator.
+
+- Built a Python hardware-in-the-loop test suite on a breakout board emulating an accumulator module, validating OV/UV thresholds and fault logic without a live 400 V pack.
+
+- Migrated STM32 BMS firmware from LTC6811 to LTC6813 across a 768-cell pack, updating ADC/register handling, static buffers, and CAN encoding for 16-bit voltage/temperature telemetry.
+
+- Drove component and trace changes across 4 BMS board revisions, reviewing schematics with the EE team and feeding back design issues found during firmware bring-up.
+
+## PATENTS & INVENTION DISCLOSURES
+
+- Glasses with Wellness and Health Monitoring – STMicroelectronics, Co-inventor | Filed May 2026
+
+- Motion-to-Photon Latency Compensation for XR/AR/VR Glasses – STMicroelectronics, Co-inventor | Invention Disclosure, 2026
+
+## PROJECTS
+
+MIPS SoC with Hardware Accelerator | Verilog, Xilinx Vivado, Basys 3 FPGA | 2024
+
+- Designed and deployed 32-bit MIPS SoC on Artix-7 FPGA with custom single-cycle CPU, memory-mapped GPIO, and hardware factorial accelerator using Moore FSM with datapath/control separation.
+
+MERIT UAV — Autonomous Surveillance Drone | Python, pymavlink, YOLOv8, CUDA, Jetson | 2026
+
+- Integrated a Jetson Orin Nano with a Pixhawk over 921600-baud UART, commanding takeoff, altitude, position, and yaw via MAVLink in GUIDED mode; validated in flight.
+
+- Ran a concurrent 4 Hz GPS telemetry daemon alongside 30 FPS CUDA YOLOv8n detection, geotagging detections and gating uploads on GPS lock; vision pipeline ground-tested.
+
+## TECHNICAL SKILLS
+
+Languages: C, C++, Python, Verilog, Java, Kotlin, x86/MIPS Assembly
+
+Embedded & Protocols: STM32 (ARM Cortex-M3), Device Drivers (SPI, isoSPI, I2C, CAN, BLE), MEMS IMUs, Real-Time Systems, DSP, Signal Processing
+
+Testing & Validation: HIL Testing, JNI Harness, Regression Testing, Software Simulation, Performance Benchmarking
+
+EDA & Simulation: Altium, LTspice, MATLAB, Simulink, Xilinx Vivado
+
+Development Tools: Git, JTAG Debuggers, Oscilloscopes, CMake, Make, STM32CubeIDE, Claude Code, OpenCode (agentic coding workflows, code review augmentation)
+
+ML/AI & Data: TensorFlow, TFLite, PyTorch, ONNX, SciPy, InfluxDB, Grafana, Docker

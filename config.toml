@@ -1,0 +1,35 @@
+# jd-eval model configuration.
+#
+# argv placeholders:
+#   {prompt}    full prompt text (prompts/jd-eval.md + inputs + prompts/json-suffix.md)
+#   {out_file}  path the CLI should write its final message to (output = "file")
+#
+# output:
+#   "stdout"         raw output = stdout
+#   "file"           raw output = contents of {out_file}
+#   "json:<field>"   stdout is JSON; raw output = that field
+#
+# Each model runs in an empty scratch directory (no repo files, no project
+# instructions) with tools disabled or sandboxed read-only.
+
+[defaults]
+timeout_seconds = 900
+concurrency = 1          # parallel jobs per model; models run alongside each other
+
+[models.claude]
+enabled = true
+argv = ["claude", "-p", "{prompt}", "--tools", "", "--no-session-persistence"]
+output = "stdout"
+
+[models.codex]
+enabled = true
+argv = ["codex", "exec", "--skip-git-repo-check", "--sandbox", "read-only",
+        "--ephemeral", "--color", "never", "-o", "{out_file}", "{prompt}"]
+output = "file"
+
+[models.agy]
+enabled = true
+# Never pass --mode plan: it writes a plan file instead of answering.
+argv = ["agy", "-p", "{prompt}", "--model", "gemini-3.8-flash-high",
+        "--output-format", "json"]
+output = "json:response"

@@ -1,0 +1,71 @@
+# Harinandan Kotamsetti
+
+Cupertino, CA | +1 (669) 264-9458 | hareee234@gmail.com |
+linkedin.com/in/hareee234 |
+github.com/AwesomenessReborn
+
+## EDUCATION
+
+San Jose State University | San Jose, CA
+Bachelor of Science in Computer Engineering | Expected Dec 2026
+
+- Coursework: Operating Systems, Computer Architecture, C/C++, Data Structures & Algorithms, x86 & MIPS
+
+## EXPERIENCE
+
+STMicroelectronics | Santa Clara, CA
+Software & Algorithm Intern | Mar 2025 – Present
+
+- Built the on-device Android inference path for a walking-speed model: ring-buffered C++ IMU preprocessing at 208 Hz (replacing the Python pipeline) and a JNI bridge to Qualcomm's NPU runtime, running in real time at ~15 ms per 2.5 s window; demoed at CES 2026.
+
+- Built an Android Pedestrian Dead-Reckoning app (Google Maps SDK, GCP) layering GPS-assisted drift correction over ST's IMU-only PDR library to bound position error over distance.
+
+- Ported a 887K-parameter VR head-motion model to Qualcomm's Hexagon NPU (PyTorch -> ONNX -> QAIRT), matching PyTorch output within 0.056° on-device after fixing converter & tensor-layout failures.
+
+- Developed C/Python regression harness validating exported-model outputs against Python references across TFLite, ONNX, and QNN targets, enforcing numerical correctness across model updates.
+
+- Owned the training pipeline for 45+ GPU-hour runs: improved throughput 2.5x with bf16 + torch.compile, making all 9 runs (222 checkpoints) traceable via git- and config-stamped checkpoints.
+
+Spartan Racing (Formula SAE) | San Jose, CA
+Embedded Systems & Software Developer | Aug 2023 – Feb 2025
+
+- Cut STM32F105 BMS polling latency 14x (7 s -> 0.5 s) across an 8-module, 768-cell 400 V pack by removing blocking CAN/thermistor delays and switching to static-lifetime buffers.
+
+- Built the team's first real-time BMS telemetry (CAN -> InfluxDB -> Grafana) for a 768-cell, 400 V pack, enabling live diagnostics and team-wide debugging.
+
+- Developed Python HIL test suite on a physical breakout board emulating an accumulator module, validating OV/UV thresholds and fault logic without a live battery pack.
+
+Theta Tau Professional Engineering Fraternity (ΩE Chapter) | San Jose, CA
+Backend Engineer & Webmaster | sjsuthetatau.org · github.com/Theta-Tau-SJSU-Software | Jan 2024 – Present
+
+- Replaced spreadsheet workflows for 70+ members with a full-stack platform (Next.js/TypeScript, Express, Supabase) for events, voting, and member management, shipped through GitHub Actions -> Vercel with automated database migrations.
+
+- Enforced role-based access with Postgres row-level security, so permissions hold at the database layer even if the API layer is bypassed.
+
+## PATENTS & INVENTION DISCLOSURES
+
+- Glasses with Wellness and Health Monitoring – STMicroelectronics, Co-inventor | Filed May 2026
+
+- Motion-to-Photon Latency Compensation for XR/AR/VR Glasses – STMicroelectronics, Co-inventor | Invention Disclosure, 2026
+
+## PROJECTS
+
+MERIT UAV — Autonomous Surveillance Drone | Python, pymavlink, OpenCV, JetPack 6, CUDA 12.6 | 2026
+
+- Built and flight-tested the onboard runtime on a Jetson Orin Nano, combining MAVLink flight control, 4 Hz GPS telemetry, and 30 FPS YOLOv8n detection, with uploads gated on GPS lock so every detection carries a valid location.
+
+Retain — AI Lecture Generation Platform | React, Express.js, PostgreSQL, AWS S3, Pinecone | 2025
+
+- Built an Express.js REST backend (7 endpoints, bcrypt auth) over a 3-table PostgreSQL schema, with a Multer→S3 PDF upload pipeline persisting document URLs to Postgres.
+
+- Built a Flask RAG microservice chunking PDFs, embedding with OpenAI, and running top-3 Pinecone retrieval to ground GPT-generated lecture transcripts.
+
+## TECHNICAL SKILLS
+
+Languages: Python, C++, C, Java, Kotlin, TypeScript/JavaScript, SQL, Bash/Shell
+
+Backend & Systems: REST APIs, Express.js, Node.js, Flask, Linux, Multithreading, JNI/NDK, Real-time Pipelines
+
+Infrastructure: PostgreSQL, Supabase, InfluxDB, Pinecone, AWS S3, Docker, Grafana, GCP (BigQuery, Maps SDK)
+
+Tools & Testing: Git, GitHub Actions, Bazel, CI/CD, CMake, Gradle, PyTorch, TFLite/ONNX, Claude Code / OpenCode (agentic coding, code-review augmentation, MATLAB/Simulink)

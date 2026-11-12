@@ -1,0 +1,3 @@
+{"company": "Acme", "title": "Firmware Engineer", "link": "https://www.linkedin.com/jobs/view/1234567890", "company_url": "https://boards.greenhouse.io/acme/jobs/4567890", "source": "linkedin"}
+{"company": "Globex", "title": "ML Engineer", "link": "https://jobs.lever.co/globex/00000000-0000-0000-0000-000000000000", "source": "manual"}
+{"company": "Initech", "title": "Software Engineer", "link": "https://initech.example/careers/42", "source": "manual", "jd_text": "Paste the JD here when no Greenhouse/Lever/Ashby URL is available (saved as unverified)."}

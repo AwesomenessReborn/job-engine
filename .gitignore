@@ -1,0 +1,7 @@
+# Run data (JDs, model outputs, summaries) is data, not code.
+runs/
+one-job.jsonl
+my-jobs.jsonl
+__pycache__/
+*.pyc
+.*.tmp

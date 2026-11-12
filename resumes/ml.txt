@@ -1,0 +1,73 @@
+# Harinandan Kotamsetti
+
+Cupertino, CA | +1 (669) 264-9458 |
+hareee234@gmail.com |
+linkedin.com/in/hareee234 |
+github.com/AwesomenessReborn
+
+## EDUCATION
+
+San Jose State University | San Jose, CA
+Bachelor of Science in Computer Engineering | Expected Dec 2026
+
+- Coursework: OS, Computer Architecture, C/C++, FPGA, Verilog, Linear Algebra, x86 & MIPS Assembly
+
+## EXPERIENCE
+
+STMicroelectronics | Santa Clara, CA
+Software & Algorithm Intern | Mar 2025 – Present
+
+- Designed a 103K-parameter CNN-LSTM for walking-speed estimation, reaching 0.059 m/s MAE on walking logs; quantized it to INT8 & deployed on Snapdragon NPU via Qualcomm QNN. Demoed at CES 2026.
+
+- Implemented a geodesic angle loss and adaptive loss-weighting changes for VR head-motion forecasting, cutting error 9% at 111 ms and 41% at 11 ms; shortened input context from 3.3 s to 1.1 s with no measurable accuracy loss, speeding training ~3x.
+
+- Owned the head-motion model's training pipeline for runs consuming 45+ GPU-hours, increasing throughput 2.5x with bf16 + torch.compile optimizations and implementing per-horizon best-checkpoint saving after discovering ~79% of evaluated checkpoints were not retained.
+
+- Ported an 887K-parameter VR head-motion model to Qualcomm's Hexagon NPU (PyTorch -> ONNX -> QAIRT), matching PyTorch output within 0.056^° on-device.
+
+- Deployed always-on fall detection and wrist-tilt recognition entirely in-sensor (ISPU, zero host-MCU compute); profiled 104 Hz on-sensor fusion at 3.08 ms worst case (32% of budget).
+
+Spartan Racing (Formula SAE) | San Jose, CA
+Embedded Systems & Software Developer | Aug 2023 – Feb 2025
+
+- Improved real-time BMS observability by building a CAN — InfluxDB — Grafana telemetry pipeline for live diagnostics, fault visibility, and team-wide debugging across a 400 V Formula SAE battery system.
+
+- Cut STM32 BMS polling latency 14x (7.0 s -> 0.5 s) by eliminating blocking CAN/thermistor delays and adding mailbox-aware CAN transmit logic.
+
+- Implemented state-of-charge estimation (Coulomb counting with open-circuit-voltage lookup-table correction) for a 400 V, 768-cell BMS on STM32, reaching 3% MAE.
+
+## PATENTS & INVENTION DISCLOSURES
+
+- Glasses with Wellness and Health Monitoring – STMicroelectronics, Co-inventor | Filed May 2026
+
+- Motion-to-Photon Latency Compensation for XR/AR/VR Glasses – STMicroelectronics, Co-inventor | Invention Disclosure, 2026
+
+## PROJECTS
+
+Nemotron-H Fine-Tuning — Kaggle NLP Competition |
+Python, PyTorch, LoRA, llama.cpp | 2026
+
+- Improved controlled task accuracy by +19.6-22.5 absolute percentage points by building a LoRA fine-tuning and evaluation pipeline for Nemotron-H 4B (Hybrid Mamba-Attention), training 20.2M / 3.99B parameters (0.5%) on 8,000+ self-generated reasoning traces with assistant-only label masking.
+
+- Made Nemotron-H fine-tuning stable after the stock Hugging Face Trainer and generate() diverged: traced an FP32/BF16 mismatch in the Mamba kernels, restricted LoRA to attention/MLP layers, and wrote a custom loop with no-cache chunked inference to avoid corrupted SSM state.
+
+MERIT UAV — Autonomous Surveillance Drone |
+Python, YOLOv8n, CUDA, Jetson Orin, MAVLink | 2026
+
+- Ran YOLOv8n detection on-board a Jetson Orin Nano at 30 FPS, geotagging each detection with live GPS and uploading it during flight-tested autonomous missions.
+
+- Implemented and flight-tested autonomous MAVLink control (takeoff, altitude, position, yaw) from the Jetson to a Pixhawk, gating detections on GPS lock so every upload carries a valid location.
+
+## TECHNICAL SKILLS
+
+Languages: C/C++, Embedded C Programming, Python, Kotlin, Java, SQL
+
+ML & AI: PyTorch, Tensorflow, TFLite, ONNX, QNN/QAIRT, LoRA fine-tuning, scikit-learn, NumPy, Pandas, SciPy.
+
+Signal Processing & Analysis: MATLAB (familiar), Simulations, analytical modeling, feasibility studies, Digital filtering (Butterworth), feature extraction (FFT, windowing), time-series analysis, sensor fusion.
+
+Developer Tools: Android (NDK/JNI, Gradle, adb/logcat), CMake, Docker, GitHub Actions, CI/CD, Claude Code, OpenCode (agentic coding workflows, code review augmentation).
+
+Data & Infrastructure: PostgreSQL, InfluxDB, Grafana, AWS S3.
+
+Concepts: On-device ML inference, model deployment, real-time data pipelines, model evaluation, debugging.
