@@ -11,6 +11,8 @@ and calls each enabled model from config.toml as a subprocess.
 - Raw output is written only on success (exit 0, non-empty), atomically.
 - stdout/stderr/exit info for every attempt go to logs/<job_id>/<model>.*
 - --dry-run prints each model command (prompt referenced by file) and calls nothing.
+- Every model must be pinned with model_id in config.toml; the id fills the
+  {model_id} argv placeholder and is recorded in logs/<job_id>/<model>.meta.json.
 """
 from __future__ import annotations
 
@@ -71,18 +73,36 @@ def resolve_exe(name: str) -> str | None:
     return shutil.which(name, path=path)
 
 
-def render_argv(template: list[str], prompt: str, out_file: Path) -> list[str]:
-    return [a.replace("{out_file}", str(out_file)) if a != "{prompt}" else prompt for a in template]
+def fill(arg: str, out_file: Path, model_id: str) -> str:
+    return arg.replace("{out_file}", str(out_file)).replace("{model_id}", model_id)
 
 
-def display_cmd(template: list[str], prompt_file: Path, out_file: Path) -> str:
+def render_argv(template: list[str], prompt: str, out_file: Path, model_id: str = "") -> list[str]:
+    return [prompt if a == "{prompt}" else fill(a, out_file, model_id) for a in template]
+
+
+def display_cmd(template: list[str], prompt_file: Path, out_file: Path, model_id: str = "") -> str:
     shown = []
     for a in template:
         if a == "{prompt}":
             shown.append(f'"$(cat {shlex.quote(str(prompt_file))})"')
         else:
-            shown.append(shlex.quote(a.replace("{out_file}", str(out_file))))
+            shown.append(shlex.quote(fill(a, out_file, model_id)))
     return " ".join(shown)
+
+
+def check_pins(models: dict[str, dict]) -> None:
+    """Every model needs an explicit model_id, used by its argv, so results are attributable."""
+    problems = []
+    for name, spec in models.items():
+        mid = spec.get("model_id")
+        if not isinstance(mid, str) or not mid.strip():
+            problems.append(f"{name}: no model_id")
+        elif not any("{model_id}" in a for a in spec.get("argv", [])):
+            problems.append(f"{name}: argv never uses {{model_id}}")
+    if problems:
+        raise SystemExit("eval: refusing to run unpinned model(s): " + "; ".join(problems)
+                         + ". Set model_id in config.toml.")
 
 
 def extract_output(mode: str, stdout: str, out_file: Path) -> str:
@@ -109,13 +129,14 @@ def run_one(run_dir: Path, job_id: str, model: str, spec: dict, prompt_file: Pat
         say(f"eval: {job_id} x {model}: FAIL: '{spec['argv'][0]}' not found on PATH")
         return "fail"
     template = [exe] + spec["argv"][1:]
+    model_id = spec["model_id"]
     prompt = prompt_file.read_text(encoding="utf-8")
     scratch = Path(tempfile.mkdtemp(prefix=f"jd-eval-{model}-"))
     out_file = scratch / "last-message.md"
     started = time.monotonic()
     status, detail = "fail", ""
     try:
-        proc = subprocess.run(render_argv(template, prompt, out_file), cwd=scratch,
+        proc = subprocess.run(render_argv(template, prompt, out_file, model_id), cwd=scratch,
                               stdin=subprocess.DEVNULL, capture_output=True, text=True,
                               timeout=timeout)
         (log_dir / f"{model}.stdout").write_text(proc.stdout, encoding="utf-8")
@@ -136,8 +157,8 @@ def run_one(run_dir: Path, job_id: str, model: str, spec: dict, prompt_file: Pat
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
     elapsed = round(time.monotonic() - started, 1)
-    meta = {"model": model, "status": status, "detail": detail, "seconds": elapsed,
-            "cmd": display_cmd(template, prompt_file, out_file)}
+    meta = {"model": model, "model_id": model_id, "status": status, "detail": detail,
+            "seconds": elapsed, "cmd": display_cmd(template, prompt_file, out_file, model_id)}
     (log_dir / f"{model}.meta.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
     say(f"eval: {job_id} x {model}: {status.upper()} in {elapsed}s" + (f" ({detail})" if detail else ""))
     return status
@@ -155,6 +176,7 @@ def evaluate(run_dir: Path, models: list[str] | None = None, dry_run: bool = Fal
         if unknown:
             raise SystemExit(f"eval: unknown model(s): {', '.join(sorted(unknown))}")
         all_models = {k: cfg["models"][k] for k in models}
+    check_pins(all_models)
 
     # Build prompts once per job.
     tasks: dict[str, list[tuple[str, Path]]] = {m: [] for m in all_models}
@@ -192,8 +214,8 @@ def evaluate(run_dir: Path, models: list[str] | None = None, dry_run: bool = Fal
             exe = resolve_exe(spec["argv"][0]) or f"<{spec['argv'][0]} NOT FOUND>"
             for jid, pf in items:
                 out_file = Path(tempfile.gettempdir()) / f"jd-eval-{m}-XXXX" / "last-message.md"
-                say(f"[dry-run] {jid} x {m} -> raw/{jid}/{m}.md\n  "
-                    + display_cmd([exe] + spec["argv"][1:], pf, out_file))
+                say(f"[dry-run] {jid} x {m} ({spec['model_id']}) -> raw/{jid}/{m}.md\n  "
+                    + display_cmd([exe] + spec["argv"][1:], pf, out_file, spec["model_id"]))
                 counts["run"] += 1
         say(f"eval: dry run: {counts['run']} would run, {counts['skipped']} already done, "
             f"{counts['no_jd']} job(s) without JD text")

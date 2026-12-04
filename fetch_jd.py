@@ -41,22 +41,34 @@ class _TextExtractor(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.parts: list[str] = []
+        # True from an <li> until its first text: block tags there (<li><p>..., common
+        # in Lever and Greenhouse lists) must not push the text off the "- " line.
+        self.bullet_open = False
 
     def handle_starttag(self, tag, attrs):
-        if tag == "br":
-            self.parts.append("\n")
-        elif tag == "li":
+        if tag == "li":
             self.parts.append("\n- ")
+            self.bullet_open = True
+        elif self.bullet_open:
+            return
+        elif tag == "br":
+            self.parts.append("\n")
         elif tag in ("h1", "h2", "h3", "h4"):
             self.parts.append("\n\n### ")
         elif tag in self.BLOCK:
             self.parts.append("\n\n")
 
     def handle_endtag(self, tag):
-        if tag in self.BLOCK:
+        if tag == "li":
+            self.bullet_open = False  # an empty <li></li> must not capture what follows
+        elif tag in self.BLOCK and not self.bullet_open:
             self.parts.append("\n\n")
 
     def handle_data(self, data):
+        if self.bullet_open:
+            if not data.strip():
+                return  # whitespace between <li> and its first block, e.g. "<li>\n<p>"
+            self.bullet_open = False
         self.parts.append(data)
 
 
@@ -65,8 +77,10 @@ def html_to_text(markup: str) -> str:
     p.feed(markup)
     p.close()
     lines = [" ".join(line.split()) for line in "".join(p.parts).splitlines()]
+    lines = [ln for ln in lines if ln != "-"]  # empty <li></li>
     text = "\n".join(lines)
     text = re.sub(r"### \n+", "### ", text)
+    text = re.sub(r"^(- .*)\n\n+(?=- )", r"\1\n", text, flags=re.M)  # keep bullets together
     return re.sub(r"\n{3,}", "\n\n", text).strip()
 
 

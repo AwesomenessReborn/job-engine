@@ -11,7 +11,8 @@ recomputed here from the evidence rows using the prompt's weights:
     coverage = 100 * sum(weight * met) / sum(weight)
 
 A raw file with no usable JSON still gets a parsed file with status "error",
-so the summary can show it.
+so the summary can show it. The pinned model_id is copied from
+logs/<job_id>/<model>.meta.json (None if that log is missing).
 """
 from __future__ import annotations
 
@@ -108,12 +109,22 @@ def parse_text(text: str) -> dict:
     return out
 
 
+def recorded_model_id(run_dir: Path, job_id: str, model: str) -> str | None:
+    meta = run_dir / "logs" / job_id / f"{model}.meta.json"
+    try:
+        return json.loads(meta.read_text(encoding="utf-8")).get("model_id")
+    except (FileNotFoundError, json.JSONDecodeError):
+        return None
+
+
 def parse_run(run_dir: Path) -> dict[str, int]:
     counts = {"ok": 0, "error": 0}
     raw_root = run_dir / "raw"
     for raw in sorted(raw_root.glob("*/*.md")):
         job_id, model = raw.parent.name, raw.stem
-        result = {"job_id": job_id, "model": model, **parse_text(raw.read_text(encoding="utf-8"))}
+        result = {"job_id": job_id, "model": model,
+                  "model_id": recorded_model_id(run_dir, job_id, model),
+                  **parse_text(raw.read_text(encoding="utf-8"))}
         atomic_write(run_dir / "parsed" / job_id / f"{model}.json",
                      json.dumps(result, indent=2, ensure_ascii=False) + "\n")
         counts[result["status"]] += 1

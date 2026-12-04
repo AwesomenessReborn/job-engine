@@ -71,7 +71,8 @@ def write_csv(rows: list[dict], models: list[str]) -> str:
     w = csv.writer(buf, lineterminator="\n")
     header = ["job_id", "company", "title", "link", "verified", "majority_verdict", "disagreement"]
     for m in models:
-        header += [f"{m}_status", f"{m}_verdict", f"{m}_fit", f"{m}_coverage", f"{m}_best_variant"]
+        header += [f"{m}_status", f"{m}_model_id", f"{m}_verdict", f"{m}_fit", f"{m}_coverage",
+                   f"{m}_best_variant"]
     w.writerow(header)
     for r in rows:
         j = r["job"]
@@ -81,9 +82,9 @@ def write_csv(rows: list[dict], models: list[str]) -> str:
         for m in models:
             p = r["results"][m]
             if p is None:
-                line += ["missing", "", "", "", ""]
+                line += ["missing", "", "", "", "", ""]
             else:
-                line += [p["status"], p.get("verdict") or "", p.get("fit") or "",
+                line += [p["status"], p.get("model_id") or "", p.get("verdict") or "", p.get("fit") or "",
                          fmt_cov(p.get("coverage")), p.get("best_variant") or ""]
         w.writerow(line)
     return buf.getvalue()
@@ -103,13 +104,20 @@ def cell(p: dict | None) -> str:
     return " · ".join(bits)
 
 
+def model_header(rows: list[dict], m: str) -> str:
+    """Model name plus the pinned id(s) its results were produced with."""
+    ids = sorted({p.get("model_id") or "unrecorded" for r in rows
+                  if (p := r["results"][m]) is not None})
+    return f"{m}<br>`{' / '.join(ids)}`" if ids else m
+
+
 def write_md(rows: list[dict], models: list[str], run_name: str) -> str:
     n_dis = sum(r["disagree"] for r in rows)
     out = [f"# JD eval summary — {run_name}", "",
            f"{len(rows)} job(s) · {n_dis} with verdict disagreement (listed first). "
            "Cells: verdict · fit · coverage (recomputed) · best variant. "
            "ERR = no usable JSON; — = not run.", "",
-           "| ⚠ | Job | Verified | Majority | " + " | ".join(models) + " |",
+           "| ⚠ | Job | Verified | Majority | " + " | ".join(model_header(rows, m) for m in models) + " |",
            "|---|---|---|---|" + "---|" * len(models)]
     for r in rows:
         j = r["job"]

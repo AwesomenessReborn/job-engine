@@ -3,6 +3,11 @@
 # argv placeholders:
 #   {prompt}    full prompt text (prompts/jd-eval.md + inputs + prompts/json-suffix.md)
 #   {out_file}  path the CLI should write its final message to (output = "file")
+#   {model_id}  the model's pinned id (model_id below)
+#
+# model_id is required for every model: eval refuses to run a model without one,
+# and the id is recorded in logs/<job>/<model>.meta.json, parsed/<job>/<model>.json
+# and summary.csv. Pins live here only; global CLI configs are never changed.
 #
 # output:
 #   "stdout"         raw output = stdout
@@ -18,18 +23,24 @@ concurrency = 1          # parallel jobs per model; models run alongside each ot
 
 [models.claude]
 enabled = true
-argv = ["claude", "-p", "{prompt}", "--tools", "", "--no-session-persistence"]
+model_id = "claude-sonnet-5-5"
+argv = ["claude", "-p", "{prompt}", "--model", "{model_id}", "--tools", "",
+        "--no-session-persistence"]
 output = "stdout"
 
 [models.codex]
 enabled = true
-argv = ["codex", "exec", "--skip-git-repo-check", "--sandbox", "read-only",
+model_id = "gpt-6.1-sol"
+argv = ["codex", "exec", "-m", "{model_id}", "--skip-git-repo-check", "--sandbox", "read-only",
         "--ephemeral", "--color", "never", "-o", "{out_file}", "{prompt}"]
 output = "file"
 
 [models.agy]
 enabled = true
 # Never pass --mode plan: it writes a plan file instead of answering.
-argv = ["agy", "-p", "{prompt}", "--model", "gemini-3.8-flash-high",
+# Hydrogen over 3.8 Flash: see runs/compare-gemini (Nov 30): consistent verdicts,
+# stricter grading, ~2-3x faster, about half the thinking tokens.
+model_id = "gemini-4-hydrogen-high"
+argv = ["agy", "-p", "{prompt}", "--model", "{model_id}",
         "--output-format", "json"]
 output = "json:response"

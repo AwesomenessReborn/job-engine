@@ -10,7 +10,7 @@ Python stdlib only. Use `/home/hareee234/miniconda3/bin/python` (3.13).
 ## Layout
 
 ```text
-config.toml              model commands, timeout, concurrency
+config.toml              model pins (model_id), commands, timeout, concurrency
 prompts/jd-eval.md       evaluation prompt (verbatim copy, do not edit here)
 prompts/json-suffix.md   asks for the final fenced JSON block
 resumes/<variant>.txt    resume text, made by extract_resumes.py
@@ -39,10 +39,16 @@ runs/<YYYY-MM-DD>/       one run (gitignored: data, not code)
 Model commands (from `config.toml`; the prompt is passed as an argument):
 
 ```text
-claude -p <prompt> --tools "" --no-session-persistence
-codex exec --skip-git-repo-check --sandbox read-only --ephemeral --color never -o <file> <prompt>
-agy -p <prompt> --model gemini-3.8-flash-high --output-format json    # reads .response; never --mode plan
+claude -p <prompt> --model claude-sonnet-5-5 --tools "" --no-session-persistence
+codex exec -m gpt-6.1-sol --skip-git-repo-check --sandbox read-only --ephemeral --color never -o <file> <prompt>
+agy -p <prompt> --model gemini-4-hydrogen-high --output-format json    # reads .response; never --mode plan
 ```
+
+Every model is pinned with `model_id` in `config.toml` and passed through the
+`{model_id}` placeholder. `evaluate.py` refuses to run a model without a pin.
+The id is recorded in `logs/<job>/<model>.meta.json`, `parsed/<job>/<model>.json`,
+the `<model>_model_id` columns of `summary.csv`, and the `summary.md` header.
+Global CLI configs (`~/.claude`, `~/.codex`, ...) are never changed.
 
 ## Input format
 
@@ -81,7 +87,7 @@ Put one job in a file. A Greenhouse, Lever or Ashby URL gives a verified JD.
 Then preview the commands and run:
 
 ```sh
-cd ~/claude-workspace/Dev/personal/jd-eval
+cd ~/Dev/job-engine
 echo '{"company": "Acme", "title": "Firmware Engineer", "link": "https://boards.greenhouse.io/acme/jobs/456"}' > one-job.jsonl
 /home/hareee234/miniconda3/bin/python run.py --jobs one-job.jsonl --dry-run
 /home/hareee234/miniconda3/bin/python run.py --jobs one-job.jsonl

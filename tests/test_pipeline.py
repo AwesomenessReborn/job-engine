@@ -156,11 +156,46 @@ class FetchTests(unittest.TestCase):
         self.assertIn("### Requirements", body)
         self.assertIn("- PyTorch", body)
 
+    def test_lever_paragraph_bullets_stay_on_dash_line(self):
+        # Real Lever markup (Zoox, Nov 2026): <li>, newline, <p><span>text</span></p>.
+        content = ('\n<li><span>Design BMS software</span></li>\n'
+                   '<li style="font-size: 9pt;">\n<p style="margin-top: 0pt;"><span>Implement cell '
+                   'balancing.</span></p>\n</li>\n<li>\n<div>Integrate suppliers</div>\n</li><li></li>')
+        text = fetch_jd.html_to_text("<ul>" + content + "</ul><p>After.</p>")
+        self.assertEqual(text, "- Design BMS software\n- Implement cell balancing.\n"
+                               "- Integrate suppliers\n\nAfter.")
+
+    def test_html_to_text_blocks_and_breaks(self):
+        text = fetch_jd.html_to_text("<p>Intro <b>bold</b>.</p><h3>Reqs</h3><ul><li>A</li><li>B<br>more</li></ul>")
+        self.assertEqual(text, "Intro bold.\n\n### Reqs\n\n- A\n- B\nmore")
+
     def test_linkedin_only_is_never_fetched(self):
         job = {"job_id": "x", "company": "L", "title": "T", "link": "https://www.linkedin.com/jobs/view/9"}
         meta, body = fetch_jd.fetch_one(job, no_network)
         self.assertEqual((meta["verified"], body), (False, ""))
         self.assertIn("LinkedIn is not scraped", meta["notes"])
+
+
+class PinTests(unittest.TestCase):
+    def test_config_pins_every_model(self):
+        cfg = evaluate.load_config()
+        evaluate.check_pins(cfg["models"])  # must not raise
+        self.assertEqual(cfg["models"]["agy"]["model_id"], "gemini-4-hydrogen-high")
+
+    def test_unpinned_model_is_refused(self):
+        with self.assertRaises(SystemExit) as cm:
+            evaluate.check_pins({"x": {"argv": ["x", "{prompt}"]}})
+        self.assertIn("x: no model_id", str(cm.exception))
+
+    def test_pin_must_reach_argv(self):
+        with self.assertRaises(SystemExit) as cm:
+            evaluate.check_pins({"x": {"model_id": "m1", "argv": ["x", "--model", "m0", "{prompt}"]}})
+        self.assertIn("never uses {model_id}", str(cm.exception))
+
+    def test_render_fills_model_id(self):
+        argv = evaluate.render_argv(["x", "-m", "{model_id}", "-o", "{out_file}", "{prompt}"],
+                                    "P {model_id}", Path("/tmp/o.md"), "m1")
+        self.assertEqual(argv, ["x", "-m", "m1", "-o", "/tmp/o.md", "P {model_id}"])  # prompt untouched
 
 
 class GuardTests(unittest.TestCase):
@@ -220,7 +255,10 @@ class EndToEndTests(unittest.TestCase):
             counts, out = quiet(evaluate.evaluate, self.run_dir, dry_run=True)
         self.assertEqual(counts["run"], 6)
         self.assertEqual(out.count("[dry-run]"), 6)
-        self.assertIn("--model gemini-3.8-flash-high --output-format json", out)
+        self.assertIn("--model gemini-4-hydrogen-high --output-format json", out)
+        self.assertIn("--model claude-sonnet-5-5 --tools", out)
+        self.assertIn("exec -m gpt-6.1-sol ", out)
+        self.assertNotIn("{model_id}", out)
         self.assertNotRegex(out, r"--mode[\s=]")  # never --mode plan (note: --model is fine)
         self.assertIn(f'-p "$(cat {self.run_dir / "prompts" / (ACME + ".md")})"', out)
         prompt = (self.run_dir / "prompts" / f"{ACME}.md").read_text()
@@ -234,11 +272,17 @@ class EndToEndTests(unittest.TestCase):
             counts, _ = quiet(evaluate.evaluate, self.run_dir)
         self.assertEqual((counts["skipped"], counts["run"]), (6, 0))
 
-        # parse
+        # parse: model_id comes from the eval log when there is one
+        (self.run_dir / "logs" / ACME).mkdir(parents=True, exist_ok=True)
+        (self.run_dir / "logs" / ACME / "agy.meta.json").write_text(
+            json.dumps({"model": "agy", "model_id": "gemini-4-hydrogen-high", "status": "ok"}))
         counts, _ = quiet(parse.parse_run, self.run_dir)
         self.assertEqual(counts, {"ok": 5, "error": 1})
         p = json.loads((self.run_dir / "parsed" / ACME / "agy.json").read_text())
         self.assertEqual(p["coverage"], 77.5)
+        self.assertEqual(p["model_id"], "gemini-4-hydrogen-high")
+        no_log = json.loads((self.run_dir / "parsed" / ACME / "claude.json").read_text())
+        self.assertIsNone(no_log["model_id"])
 
         # summarize
         quiet(summarize.summarize, self.run_dir)
@@ -251,12 +295,14 @@ class EndToEndTests(unittest.TestCase):
         self.assertEqual((a["disagreement"], a["majority_verdict"]), ("no", "Strong"))
         self.assertEqual((a["codex_status"], a["codex_verdict"]), ("error", ""))
         self.assertEqual(a["verified"], "false")
+        self.assertEqual((a["agy_model_id"], a["claude_model_id"]), ("gemini-4-hydrogen-high", ""))
 
         md = (self.run_dir / "summary.md").read_text()
         self.assertLess(md.index(GLOBEX), md.index(ACME))
         self.assertIn("Strong · STRONG · 87.5 · EE-CMPE", md)
         self.assertIn("| ERR |", md)
         self.assertIn("## Parse problems", md)
+        self.assertIn("agy<br>`gemini-4-hydrogen-high / unrecorded`", md)
 
     def test_failed_model_call_writes_no_raw(self):
         quiet(collect.collect, FIX / "fake-jobs.jsonl", self.run_dir)
@@ -269,6 +315,7 @@ class EndToEndTests(unittest.TestCase):
         self.assertFalse((self.run_dir / "raw" / ACME / "claude.md").exists())
         meta = json.loads((self.run_dir / "logs" / ACME / "claude.meta.json").read_text())
         self.assertEqual(meta["detail"], "exit 2")
+        self.assertEqual(meta["model_id"], "claude-sonnet-5-5")
 
     def test_agy_json_response_is_extracted(self):
         quiet(collect.collect, FIX / "fake-jobs.jsonl", self.run_dir)
@@ -286,6 +333,7 @@ class EndToEndTests(unittest.TestCase):
         self.assertEqual((self.run_dir / "raw" / GLOBEX / "agy.md").read_text(),
                          "analysis\n```json\n{}\n```\n")
         self.assertEqual(seen["argv"][:2], ["/usr/bin/agy", "-p"])
+        self.assertEqual(seen["argv"][3:5], ["--model", "gemini-4-hydrogen-high"])
         self.assertIn("Globex AI", seen["argv"][2])  # full prompt passed as the -p value
         self.assertIs(seen["kw"]["stdin"], subprocess.DEVNULL)
         self.assertNotEqual(Path(seen["kw"]["cwd"]).resolve(), ROOT)  # scratch dir, not the repo
